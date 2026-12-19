@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { sitePath } from '../utils/url';
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+  featured?: boolean;
+}
+
+const { article, featured = false } = Astro.props;
+const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(article.data.pubDate);
+---
+
+<article class:list={['article-card', { featured }]}>
+  <a class="card-visual" href={sitePath(`articles/${article.id}/`)} tabindex="-1" aria-hidden="true">
+    <span class="card-stud stud-one"></span>
+    <span class="card-stud stud-two"></span>
+    <span class="card-label">{article.data.tags[0] ?? 'Kidult'}</span>
+  </a>
+  <div class="card-body">
+    <div class="card-meta">
+      <time datetime={article.data.pubDate.toISOString()}>{date}</time>
+      {article.data.draft && <span class="draft-badge">Brouillon</span>}
+    </div>
+    <h3><a href={sitePath(`articles/${article.id}/`)}>{article.data.title}</a></h3>
+    <p>{article.data.description}</p>
+    <ul class="tag-list" aria-label="Thématiques">
+      {article.data.tags.map((tag) => <li>{tag}</li>)}
+    </ul>
+  </div>
+</article>

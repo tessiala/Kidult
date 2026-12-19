@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleCard from '../../components/ArticleCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { sitePath } from '../../utils/url';
+
+const articles = (await getCollection('articles', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const origin = Astro.site ?? Astro.url.origin;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Guides Kidult',
+  description: 'Tous les guides et articles du site Kidult.',
+  url: new URL(sitePath('articles/'), origin).toString(),
+  inLanguage: 'fr'
+};
+---
+
+<BaseLayout
+  title="Guides et articles"
+  description="Découvrez nos guides LEGO, maquettes et collection pour adultes : méthodes, critères de choix et idées pour enrichir votre passion."
+  jsonLd={jsonLd}
+>
+  <section class="page-hero">
+    <p class="eyebrow">LE JOURNAL KIDULT</p>
+    <h1>Des guides à construire<br />à votre rythme.</h1>
+    <p>Des articles concrets, documentés et pensés pour des adultes passionnés, débutants comme collectionneurs confirmés.</p>
+  </section>
+  <section class="section" aria-label="Liste des articles">
+    <div class="article-grid">
+      {articles.map((article) => <ArticleCard article={article} />)}
+    </div>
+  </section>
+</BaseLayout>

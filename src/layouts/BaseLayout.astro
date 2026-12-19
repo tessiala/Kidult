@@ -1,0 +1,56 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Seo from '../components/Seo.astro';
+import { siteConfig } from '../config/site';
+import { sitePath } from '../utils/url';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  type?: 'website' | 'article';
+  publishedTime?: Date;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description,
+  image,
+  type = 'website',
+  publishedTime,
+  jsonLd
+} = Astro.props;
+const fullTitle = title === siteConfig.name
+  ? `${siteConfig.name} — ${siteConfig.tagline}`
+  : `${title} | ${siteConfig.name}`;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href={sitePath('favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" title="Kidult" href={new URL(sitePath('rss.xml'), Astro.site ?? Astro.url.origin)} />
+    <Seo
+      title={fullTitle}
+      description={description}
+      image={image}
+      type={type}
+      publishedTime={publishedTime}
+      jsonLd={jsonLd}
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <Header />
+    <main id="contenu">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

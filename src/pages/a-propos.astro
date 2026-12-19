@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config/site';
+import { sitePath } from '../utils/url';
+
+const origin = Astro.site ?? Astro.url.origin;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: 'À propos de Kidult',
+  url: new URL(sitePath('a-propos/'), origin).toString(),
+  inLanguage: 'fr'
+};
+---
+
+<BaseLayout
+  title="À propos"
+  description="Découvrez la mission, la méthode éditoriale et les principes de transparence du média Kidult."
+  jsonLd={jsonLd}
+>
+  <section class="page-hero">
+    <p class="eyebrow">À PROPOS</p>
+    <h1>Grandir ne veut pas dire<br />ranger ses passions.</h1>
+    <p>{siteConfig.name} est un média éditorial consacré aux adultes qui gardent le goût de construire, de collectionner et de s’émerveiller.</p>
+  </section>
+  <section class="section about-grid">
+    <article>
+      <p class="eyebrow">NOTRE MISSION</p>
+      <h2>Rendre chaque passion plus éclairée</h2>
+      <p>Le kidult rassemble des pratiques très différentes : montage, collection, décoration, jeu et transmission. Nous commençons par LEGO et les maquettes, avec une règle simple : chaque contenu doit aider le lecteur à faire un choix ou à vivre une expérience plus riche.</p>
+    </article>
+    <article>
+      <p class="eyebrow">NOTRE MÉTHODE</p>
+      <h2>Vérifier avant de publier</h2>
+      <p>Les brouillons générés avec une IA restent des brouillons. Un humain doit vérifier les faits, les sources, les prix, les liens et l’adéquation avec notre ligne éditoriale avant toute publication.</p>
+    </article>
+    <article>
+      <p class="eyebrow">NOTRE MODÈLE</p>
+      <h2>La confiance d’abord</h2>
+      <p>Le projet pourra utiliser l’affiliation ou des contenus sponsorisés pour financer son fonctionnement. Toute relation commerciale sera signalée et ne pourra pas dicter une recommandation.</p>
+    </article>
+    <article>
+      <p class="eyebrow">LA SUITE</p>
+      <h2>Un socle prêt à grandir</h2>
+      <p>Ce premier site sert de modèle technique et éditorial. De nouveaux univers kidult pourront être ajoutés uniquement après validation de leur utilité et de leur potentiel de revenu.</p>
+    </article>
+  </section>
+  <section class="rss-banner">
+    <div>
+      <p class="eyebrow">COMMENCER ICI</p>
+      <h2>Trouvez votre prochain guide.</h2>
+    </div>
+    <a class="button button-light" href={sitePath('articles/')}>Explorer les articles</a>
+  </section>
+</BaseLayout>
