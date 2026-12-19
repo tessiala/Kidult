@@ -1,0 +1,57 @@
+name: Agent éditorial
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Type de contenu à générer
+        required: true
+        type: choice
+        options:
+          - article
+          - veille
+      topic:
+        description: Sujet éditorial précis
+        required: true
+        type: string
+      sources:
+        description: URL sources séparées par des virgules, quatre maximum
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: agent-editorial
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Générer le brouillon
+        id: agent
+        env:
+          AGENT_MODE: ${{ inputs.mode }}
+          AGENT_TOPIC: ${{ inputs.topic }}
+          AGENT_SOURCES: ${{ inputs.sources }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+        run: node scripts/agent.mjs
+      - name: Ouvrir une pull request brouillon
+        env:
+          AGENT_MODE: ${{ steps.agent.outputs.mode }}
+          AGENT_SLUG: ${{ steps.agent.outputs.slug }}
+          OUTPUT_PATH: ${{ steps.agent.outputs.output_path }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/agent-pr.sh

@@ -1,0 +1,90 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { siteConfig } from '../../config/site';
+import { sitePath } from '../../utils/url';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles', ({ data }) => !data.draft);
+  return articles.map((article) => ({
+    params: { slug: article.id },
+    props: { article }
+  }));
+}
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+}
+
+const { article } = Astro.props;
+const { Content } = await render(article);
+const origin = Astro.site ?? Astro.url.origin;
+const canonical = new URL(Astro.url.pathname, origin).toString();
+const published = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(article.data.pubDate);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: article.data.title,
+  description: article.data.description,
+  datePublished: article.data.pubDate.toISOString(),
+  dateModified: (article.data.updatedDate ?? article.data.pubDate).toISOString(),
+  mainEntityOfPage: canonical,
+  inLanguage: 'fr',
+  keywords: article.data.tags.join(', '),
+  author: {
+    '@type': 'Organization',
+    name: siteConfig.name,
+    url: new URL(sitePath(), origin).toString()
+  }
+};
+---
+
+<BaseLayout
+  title={article.data.title}
+  description={article.data.description}
+  type="article"
+  publishedTime={article.data.pubDate}
+  jsonLd={jsonLd}
+>
+  <article class="article-page">
+    <nav class="breadcrumb" aria-label="Fil d’Ariane">
+      <a href={sitePath()}>Accueil</a>
+      <span aria-hidden="true">/</span>
+      <a href={sitePath('articles/')}>Guides</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{article.data.tags[0] ?? 'Article'}</span>
+    </nav>
+    <header class="article-header">
+      <ul class="tag-list" aria-label="Thématiques">
+        {article.data.tags.map((tag) => <li>{tag}</li>)}
+      </ul>
+      <h1>{article.data.title}</h1>
+      <p class="article-description">{article.data.description}</p>
+      <div class="article-byline">
+        <span>Par la rédaction Kidult</span>
+        <time datetime={article.data.pubDate.toISOString()}>{published}</time>
+      </div>
+    </header>
+    {article.data.affiliate && (
+      <aside class="disclosure">
+        <strong>Transparence</strong>
+        <p>Cet article peut contenir des liens affiliés. Ils ne changent ni le prix payé ni nos critères éditoriaux.</p>
+      </aside>
+    )}
+    <div class="prose">
+      <Content />
+    </div>
+    {article.data.sources.length > 0 && (
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources et pour aller plus loin</h2>
+        <ul>
+          {article.data.sources.map((source) => (
+            <li><a href={source.url} rel="noopener noreferrer">{source.title}</a></li>
+          ))}
+        </ul>
+      </section>
+    )}
+    <a class="text-link article-back" href={sitePath('articles/')}>← Retour à tous les guides</a>
+  </article>
+</BaseLayout>

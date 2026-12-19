@@ -1,0 +1,29 @@
+---
+import { sitePath } from '../utils/url';
+
+const links = [
+  { href: sitePath(), label: 'Accueil' },
+  { href: sitePath('articles/'), label: 'Guides' },
+  { href: sitePath('a-propos/'), label: 'À propos' }
+];
+const pathname = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <a class="brand" href={sitePath()} aria-label="Kidult, accueil">
+    <span class="brand-mark" aria-hidden="true">K</span>
+    <span class="brand-copy">
+      <strong>Kidult</strong>
+      <small>Construire. Collectionner. Transmettre.</small>
+    </span>
+  </a>
+  <nav aria-label="Navigation principale">
+    <ul>
+      {links.map((link) => (
+        <li>
+          <a href={link.href} aria-current={pathname === link.href ? 'page' : undefined}>{link.label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
