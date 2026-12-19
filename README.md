@@ -113,6 +113,13 @@ Aucun identifiant affilié n’est inclus. Les futurs liens commerciaux devront 
 - Les PR générées sont des brouillons et les articles restent non publiables.
 - Le `GITHUB_TOKEN` est limité aux permissions nécessaires au workflow concerné.
 
+## Pilotage SEO et éditorial
+
+- [Audit SEO/GEO du 19 décembre 2026](docs/seo-geo-audit-2026-12-19.md) : résultats du crawl public, points solides, limites et actions priorisées.
+- [Plan éditorial de 10 contenus](docs/plan-editorial-2026-12-19.md) : intentions, fiches de production, maillage, calendrier et checklist qualité.
+
+Ces documents distinguent les faits mesurés des hypothèses à valider avec Search Console et les futurs outils de mots-clés.
+
 ## Prochaines étapes
 
-Après validation éditoriale et technique de ce premier site : mesure d’audience respectueuse de la vie privée, recherche de mots-clés, programmes d’affiliation, automatisation planifiée explicitement approuvée, puis duplication du socle pour une seconde sous-niche kidult.
+Exécuter les vagues du plan éditorial, connecter Search Console et un outil d’audience respectueux de la vie privée, puis évaluer les résultats avant d’automatiser davantage ou de dupliquer le socle vers une seconde sous-niche kidult.
