@@ -28,3 +28,20 @@ test('checkArticle accepte la sortie du générateur', () => {
   }, [{ url: 'https://example.com', title: 'Source' }], '2026-12-19');
   assert.deepEqual(checkArticle(markdown), []);
 });
+
+test('checkArticle signale une image produit manquante', () => {
+  const withImage = valid.replace('sources: []', 'sources: []\nproducts:\n  - image: "images/products/image-inexistante.webp"');
+  const errors = checkArticle(withImage);
+  assert.ok(errors.some((error) => error.includes('image produit introuvable')));
+});
+
+test('checkArticle accepte une image produit existante', () => {
+  const withImage = valid.replace('sources: []', 'sources: []\nproducts:\n  - image: "images/products/10281-bonsai.webp"');
+  assert.deepEqual(checkArticle(withImage), []);
+});
+
+test('checkArticle refuse une traversal dans le chemin image', () => {
+  const withImage = valid.replace('sources: []', 'sources: []\nproducts:\n  - image: "images/products/../../secret.webp"');
+  const errors = checkArticle(withImage);
+  assert.ok(errors.some((error) => error.includes('chemin d’image produit non accepté')));
+});

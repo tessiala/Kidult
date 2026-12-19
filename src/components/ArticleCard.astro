@@ -9,13 +9,20 @@ interface Props {
 
 const { article, featured = false } = Astro.props;
 const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(article.data.pubDate);
+const cover = article.data.products[0];
 ---
 
 <article class:list={['article-card', { featured }]}>
-  <a class="card-visual" href={sitePath(`articles/${article.id}/`)} tabindex="-1" aria-hidden="true">
-    <span class="card-stud stud-one"></span>
-    <span class="card-stud stud-two"></span>
-    <span class="card-label">{article.data.tags[0] ?? 'Kidult'}</span>
+  <a class:list={['card-visual', { 'has-product': Boolean(cover) }]} href={sitePath(`articles/${article.id}/`)} tabindex="-1" aria-hidden="true">
+    {cover ? (
+      <img src={sitePath(cover.image)} alt="" width="1200" height="900" loading="lazy" decoding="async" />
+    ) : (
+      <>
+        <span class="card-stud stud-one"></span>
+        <span class="card-stud stud-two"></span>
+      </>
+    )}
+    <span class="card-label">{cover?.reference ?? article.data.tags[0] ?? 'Kidult'}</span>
   </a>
   <div class="card-body">
     <div class="card-meta">
