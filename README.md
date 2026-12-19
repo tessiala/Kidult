@@ -45,7 +45,9 @@ Les articles se trouvent dans `src/content/articles/`. Leur frontmatter comprend
 - `pubDate` et `updatedDate` facultative ;
 - `draft` : `true` tant que la relecture n’est pas terminée ;
 - `affiliate` : `false` par défaut, à passer à `true` uniquement si l’article contient des liens affiliés ;
-- `tags` et `sources`.
+- `tags`, `sources` et `products`.
+
+Le champ `products` affiche des cartes avec image, texte alternatif, référence, description, caractéristiques, lien officiel et crédit. Les images locales sont placées dans `public/images/products/` et leur origine est documentée dans `public/images/products/CREDITS.md`. La maintenance vérifie que chaque image référencée existe.
 
 Seuls les articles avec `draft: false` sont inclus dans les pages, le RSS et le sitemap.
 

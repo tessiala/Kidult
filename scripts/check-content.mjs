@@ -56,6 +56,18 @@ export function checkArticle(markdown, filename = 'article.md') {
       errors.push(`${filename}: lien interne introuvable : ${target}`);
     }
   }
+  const images = [...frontmatter.matchAll(/^\s*(?:-\s*)?image:\s*\"([^\"]+)\"/gm)].map((match) => match[1]);
+  for (const image of images) {
+    if (!image.startsWith('images/products/') || image.includes('..')) {
+      errors.push(`${filename}: chemin d’image produit non accepté : ${image}`);
+      continue;
+    }
+    try {
+      readFileSync(path.join(root, 'public', image));
+    } catch {
+      errors.push(`${filename}: image produit introuvable : ${image}`);
+    }
+  }
   return errors;
 }
 

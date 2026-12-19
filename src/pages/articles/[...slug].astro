@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
 import { siteConfig } from '../../config/site';
 import { sitePath } from '../../utils/url';
 
@@ -22,6 +23,9 @@ const { Content } = await render(article);
 const origin = Astro.site ?? Astro.url.origin;
 const canonical = new URL(Astro.url.pathname, origin).toString();
 const published = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(article.data.pubDate);
+const updated = article.data.updatedDate
+  ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(article.data.updatedDate)
+  : null;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -36,7 +40,16 @@ const jsonLd = {
     '@type': 'Organization',
     name: siteConfig.name,
     url: new URL(sitePath(), origin).toString()
-  }
+  },
+  ...(article.data.products.length > 0 ? {
+    mentions: article.data.products.map((product) => ({
+      '@type': 'Product',
+      name: product.name,
+      description: product.description,
+      image: new URL(sitePath(product.image), origin).toString(),
+      url: product.url
+    }))
+  } : {})
 };
 ---
 
@@ -64,6 +77,9 @@ const jsonLd = {
       <div class="article-byline">
         <span>Par la rédaction Kidult</span>
         <time datetime={article.data.pubDate.toISOString()}>{published}</time>
+        {updated && article.data.updatedDate && (
+          <span>Mis à jour le <time datetime={article.data.updatedDate.toISOString()}>{updated}</time></span>
+        )}
       </div>
     </header>
     {article.data.affiliate && (
@@ -71,6 +87,18 @@ const jsonLd = {
         <strong>Transparence</strong>
         <p>Cet article peut contenir des liens affiliés. Ils ne changent ni le prix payé ni nos critères éditoriaux.</p>
       </aside>
+    )}
+    {article.data.products.length > 0 && (
+      <section class="product-showcase" aria-labelledby="products-title">
+        <div class="product-showcase-heading">
+          <p class="eyebrow">PRODUITS PRÉSENTÉS</p>
+          <h2 id="products-title">Comparer les expériences, pas seulement les boîtes</h2>
+          <p>Les caractéristiques ci-dessous proviennent des fiches produits officielles. Les prix et disponibilités peuvent évoluer : vérifiez-les avant tout achat.</p>
+        </div>
+        <div class="product-grid">
+          {article.data.products.map((product, index) => <ProductCard product={product} eager={index === 0} />)}
+        </div>
+      </section>
     )}
     <div class="prose">
       <Content />
